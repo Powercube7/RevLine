@@ -1,3 +1,5 @@
 from django.shortcuts import render
 
-# Create your views here.
+
+def circuit_list(request):
+    return render(request, 'circuits/list.html')
