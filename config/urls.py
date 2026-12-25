@@ -19,4 +19,5 @@ urlpatterns = [
     ),
     path('logout', auth_views.LogoutView.as_view(), name='logout'),
     path('circuits/', include('circuits.urls')),
+    path('laps/', include('laptimes.urls')),
 ]
