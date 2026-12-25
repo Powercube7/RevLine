@@ -4,5 +4,38 @@
 
 {% block content %}
 <h1>Circuits</h1>
-<p>Placeholder page. Circuit listings, leaderboards, and comments will be added in <code>feat/circuits-leaderboard</code>.</p>
+
+{% if circuits %}
+    <table style="border-collapse: collapse;">
+        <thead>
+            <tr>
+                <th style="text-align: left; padding: 4px 16px 4px 0;">Circuit</th>
+                <th style="text-align: left; padding: 4px 16px 4px 0;">Country</th>
+                <th style="text-align: left; padding: 4px 16px 4px 0;">Length</th>
+                <th style="text-align: left; padding: 4px 0;">Track Record</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for circuit in circuits %}
+                <tr>
+                    <td style="padding: 4px 16px 4px 0;">
+                        <a href="{% url 'circuits:detail' circuit.pk %}">{{ circuit.name }}</a>
+                    </td>
+                    <td style="padding: 4px 16px 4px 0;">{{ circuit.country }}</td>
+                    <td style="padding: 4px 16px 4px 0;">{{ circuit.length_km }} km</td>
+                    <td style="padding: 4px 0;">
+                        {% if circuit.overall_record %}
+                            {{ circuit.overall_record.formatted }}
+                            ({{ circuit.overall_record.user.username }}, {{ circuit.overall_record.category }})
+                        {% else %}
+                            No laps yet
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>No circuits available yet.</p>
+{% endif %}
 {% endblock %}
