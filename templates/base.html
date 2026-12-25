@@ -9,6 +9,7 @@
     <nav>
         <a href="{% url 'circuits:list' %}">Circuits</a>
         {% if user.is_authenticated %}
+            <a href="{% url 'laptimes:list' %}">My Laps</a>
             <span>Signed in as {{ user.username }}</span>
             <form method="post" action="{% url 'logout' %}" style="display:inline;">
                 {% csrf_token %}
