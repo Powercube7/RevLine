@@ -78,12 +78,45 @@ class CircuitModelTests(TestCase):
         )
         self.assertEqual(list(self.circuit.comments.all()), [second, first])
 
-    def test_seed_circuits_is_idempotent(self):
-        call_command('seed_circuits')
-        count_first = Circuit.objects.count()
-        call_command('seed_circuits')
-        self.assertEqual(Circuit.objects.count(), count_first)
-        self.assertGreaterEqual(count_first, 5)
+    def test_seed_demo_is_idempotent_and_populates_all_categories(self):
+        call_command('seed_demo')
+        circuit_count = Circuit.objects.count()
+        lap_count = LapTime.objects.count()
+        comment_count = Comment.objects.count()
+        user_count = User.objects.count()
+
+        self.assertGreaterEqual(circuit_count, 12)
+        self.assertGreaterEqual(lap_count, 150)
+        self.assertGreaterEqual(comment_count, 40)
+        self.assertGreaterEqual(user_count, 12)
+
+        categories_present = set(LapTime.objects.values_list('category', flat=True).distinct())
+        self.assertEqual(
+            categories_present,
+            {
+                LapTime.Category.SUPERSPORT_300,
+                LapTime.Category.SUPERSPORT,
+                LapTime.Category.SUPERBIKE,
+            },
+        )
+        conditions_present = set(LapTime.objects.values_list('track_condition', flat=True).distinct())
+        self.assertEqual(
+            conditions_present,
+            {LapTime.TrackCondition.DRY, LapTime.TrackCondition.WET},
+        )
+
+        # Re-running without --reset should not duplicate data
+        call_command('seed_demo')
+        self.assertEqual(Circuit.objects.count(), circuit_count)
+        self.assertEqual(LapTime.objects.count(), lap_count)
+        self.assertEqual(Comment.objects.count(), comment_count)
+        self.assertEqual(User.objects.count(), user_count)
+
+        # Reset should regenerate the same deterministic counts
+        call_command('seed_demo', '--reset')
+        self.assertEqual(Circuit.objects.count(), circuit_count)
+        self.assertEqual(LapTime.objects.count(), lap_count)
+        self.assertEqual(Comment.objects.count(), comment_count)
 
 
 class LeaderboardTests(TestCase):
