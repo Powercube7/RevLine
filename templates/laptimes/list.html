@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}My Laps - RevLine{% endblock %}
+
+{% block content %}
+<h1>My Laps</h1>
+<p><a href="{% url 'laptimes:add' %}">Add lap time</a></p>
+
+{% if laps %}
+    <table>
+        <thead>
+            <tr>
+                <th>Circuit</th>
+                <th>Category</th>
+                <th>Time</th>
+                <th>Date</th>
+                <th>Condition</th>
+                <th>Bike</th>
+                <th>Notes</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for lap in laps %}
+                <tr>
+                    <td>{{ lap.circuit.name }}</td>
+                    <td>{{ lap.category }}</td>
+                    <td>{{ lap.formatted }}</td>
+                    <td>{{ lap.session_date }}</td>
+                    <td>{{ lap.get_track_condition_display }}</td>
+                    <td>{{ lap.bike_model }}</td>
+                    <td>{{ lap.notes }}</td>
+                    <td>
+                        <a href="{% url 'laptimes:edit' lap.pk %}">Edit</a>
+                        <a href="{% url 'laptimes:delete' lap.pk %}">Delete</a>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>You haven't recorded any lap times yet.</p>
+{% endif %}
+{% endblock %}
