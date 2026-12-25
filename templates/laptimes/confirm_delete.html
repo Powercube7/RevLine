@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Lap Time - RevLine{% endblock %}
+
+{% block content %}
+<h1>Delete Lap Time</h1>
+<p>
+    Are you sure you want to delete your lap time of <strong>{{ lap.formatted }}</strong>
+    at <strong>{{ lap.circuit.name }}</strong> ({{ lap.session_date }})?
+</p>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Confirm delete</button>
+    <a href="{% url 'laptimes:list' %}">Cancel</a>
+</form>
+{% endblock %}
