@@ -3,6 +3,8 @@ from django.contrib.auth import views as auth_views
 from django.urls import include, path
 from django.views.generic import RedirectView
 
+from circuits import views as circuit_views
+
 from . import views
 
 urlpatterns = [
@@ -19,5 +21,6 @@ urlpatterns = [
     ),
     path('logout', auth_views.LogoutView.as_view(), name='logout'),
     path('circuits/', include('circuits.urls')),
+    path('comments/<int:pk>/delete', circuit_views.delete_comment, name='comment_delete'),
     path('laps/', include('laptimes.urls')),
 ]
