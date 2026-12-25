@@ -20,10 +20,15 @@ Motorcycle track lap-time journal, circuit leaderboards, and track conditions pl
    uv run python manage.py migrate
    ```
 
-4. **Seed initial circuits:**
+4. **Seed demo data (12 circuits, 12 riders, lap times, and comments):**
    ```bash
-   uv run python manage.py seed_circuits
+   uv run python manage.py seed_demo
    ```
+   Pass `--reset` to wipe and regenerate demo data cleanly:
+   ```bash
+   uv run python manage.py seed_demo --reset
+   ```
+   Demo riders (e.g. `cosmin`, `andrei`, `marco_rossi`) share the local password `revline123`.
 
 5. **Create an admin superuser (local only):**
    ```bash
@@ -35,7 +40,7 @@ Motorcycle track lap-time journal, circuit leaderboards, and track conditions pl
    ```bash
    uv run python manage.py runserver
    ```
-   Open `http://127.0.0.1:8000/admin/` and sign in with the superuser you created.
+   Open `http://127.0.0.1:8000/` for the app or `http://127.0.0.1:8000/admin/` for the admin panel.
 
 ## Running Tests
 
