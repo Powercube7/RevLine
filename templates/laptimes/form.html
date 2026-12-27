@@ -3,11 +3,50 @@
 {% block title %}{% if is_edit %}Edit Lap Time{% else %}Add Lap Time{% endif %} - RevLine{% endblock %}
 
 {% block content %}
-<h1>{% if is_edit %}Edit Lap Time{% else %}Add Lap Time{% endif %}</h1>
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">{% if is_edit %}Save changes{% else %}Add lap{% endif %}</button>
-    <a href="{% url 'laptimes:list' %}">Cancel</a>
-</form>
+<div class="top-crumb">
+    <a href="{% url 'laptimes:list' %}">← Back to My Laps</a>
+</div>
+
+<div class="form-wrap">
+    <div class="panel">
+        <h1>{% if is_edit %}Edit Lap Time{% else %}Log New Lap Time{% endif %}</h1>
+        <p class="sub-text">
+            {% if is_edit %}
+                Update telemetry details for your session at <b>{{ lap.circuit.name }}</b>.
+            {% else %}
+                Record a lap time in <code>M:SS.mmm</code> format along with bike and setup notes.
+            {% endif %}
+        </p>
+
+        {% if form.non_field_errors %}
+            <div class="form-errors">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <form method="post" class="styled-form">
+            {% csrf_token %}
+            <div class="form-grid">
+                {% for field in form %}
+                    <div class="field-row {% if field.name == 'notes' %}field-full{% endif %}">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <small class="help-line">{{ field.help_text }}</small>
+                        {% endif %}
+                        {% if field.errors %}
+                            <div class="field-err">{{ field.errors }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="inline-actions form-footer">
+                <button type="submit" class="btn btn-red">
+                    {% if is_edit %}Save Changes{% else %}Save Lap Time{% endif %}
+                </button>
+                <a href="{% url 'laptimes:list' %}" class="btn btn-ghost">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
 {% endblock %}
+

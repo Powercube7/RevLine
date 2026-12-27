@@ -3,14 +3,26 @@
 {% block title %}Delete Lap Time - RevLine{% endblock %}
 
 {% block content %}
-<h1>Delete Lap Time</h1>
-<p>
-    Are you sure you want to delete your lap time of <strong>{{ lap.formatted }}</strong>
-    at <strong>{{ lap.circuit.name }}</strong> ({{ lap.session_date }})?
-</p>
-<form method="post">
-    {% csrf_token %}
-    <button type="submit">Confirm delete</button>
-    <a href="{% url 'laptimes:list' %}">Cancel</a>
-</form>
+<div class="auth-wrap">
+    <div class="panel">
+        <h1>Delete Lap Time</h1>
+        <p class="sub-text">Are you sure you want to permanently remove this lap from your log?</p>
+
+        <div class="quote-box delete-summary">
+            <div><b>{{ lap.circuit.name }}</b> · {{ lap.category }}</div>
+            <div class="delete-meta">
+                <span class="time-cell">{{ lap.formatted }}</span>
+                <span>{{ lap.session_date }}</span>
+                <span class="cond-pill {{ lap.track_condition }}">{{ lap.get_track_condition_display }}</span>
+            </div>
+        </div>
+
+        <form method="post" class="inline-actions">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-red">Confirm Delete</button>
+            <a href="{% url 'laptimes:list' %}" class="btn btn-ghost">Cancel</a>
+        </form>
+    </div>
+</div>
 {% endblock %}
+

@@ -1,87 +1,137 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}{{ circuit.name }} - RevLine{% endblock %}
 
 {% block content %}
-<p><a href="{% url 'circuits:list' %}">&larr; All circuits</a></p>
-<h1>{{ circuit.name }}</h1>
-<p>{{ circuit.country }} &middot; {{ circuit.length_km }} km</p>
-{% if user.is_authenticated %}
-    <p><a href="{% url 'report_pdf' %}?circuit={{ circuit.pk }}">Download PDF report for this circuit</a></p>
-{% endif %}
+<div class="top-crumb">
+    <a href="{% url 'circuits:list' %}">← Back to all circuits</a>
+</div>
 
-<h2>Leaderboard</h2>
-<p>
-    Filter:
-    <a href="{% url 'circuits:detail' circuit.pk %}">{% if not selected_category %}<strong>All</strong>{% else %}All{% endif %}</a>
-    {% for cat in categories %}
-        &middot;
-        <a href="{% url 'circuits:detail' circuit.pk %}?category={{ cat|urlencode }}">
-            {% if selected_category == cat %}<strong>{{ cat }}</strong>{% else %}{{ cat }}{% endif %}
-        </a>
-    {% endfor %}
-</p>
+<section class="detail-hero">
+    <div class="detail-brand">
+        {% if meta.image_path %}
+            <div class="detail-logo-box">
+                <img src="{% static meta.image_path %}" alt="{{ circuit.name }}">
+            </div>
+        {% endif %}
+        <div>
+            <span class="country-tag">{{ circuit.country }} · {{ meta.code }}</span>
+            <h1>{{ circuit.name }}</h1>
+            <p class="sub-text">{{ meta.vibe }}</p>
+            <div class="detail-specs">
+                <span><b>{{ circuit.length_km }} km</b> Length</span>
+                <span><b>{{ meta.turns }}</b> Corners</span>
+                <span><b>{{ meta.straight_m }} m</b> Straight</span>
+            </div>
+        </div>
+    </div>
 
-{% if user_rank %}
-    <p>Your current rank: <strong>#{{ user_rank }}</strong></p>
-{% endif %}
+    {% if user.is_authenticated %}
+        <div class="detail-actions">
+            <a href="{% url 'laptimes:add' %}" class="btn btn-red">Log Lap Time</a>
+            <a href="{% url 'report_pdf' %}?circuit={{ circuit.pk }}" class="btn btn-ghost">Circuit PDF Report</a>
+        </div>
+    {% endif %}
+</section>
 
-{% if leaderboard %}
-    <table>
-        <thead>
-            <tr>
-                <th>Rank</th>
-                <th>Pilot</th>
-                <th>Category</th>
-                <th>Time</th>
-                <th>Condition</th>
-                <th>Bike</th>
-                <th>Date</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for entry in leaderboard %}
-                <tr>
-                    <td>#{{ entry.rank }}</td>
-                    <td>{{ entry.user.username }}</td>
-                    <td>{{ entry.lap.category }}</td>
-                    <td>{{ entry.lap.formatted }}</td>
-                    <td>{{ entry.lap.get_track_condition_display }}</td>
-                    <td>{{ entry.lap.bike_model }}</td>
-                    <td>{{ entry.lap.session_date }}</td>
-                </tr>
+<section class="panel">
+    <div class="section-head">
+        <div>
+            <h2>Leaderboard</h2>
+            {% if user_rank %}
+                <p class="rank-line">Your current rank: <b>#{{ user_rank }}</b></p>
+            {% endif %}
+        </div>
+
+        <div class="cat-tabs">
+            <a href="{% url 'circuits:detail' circuit.pk %}" class="cat-tab {% if not selected_category %}active{% endif %}">All</a>
+            {% for cat in categories %}
+                <a href="{% url 'circuits:detail' circuit.pk %}?category={{ cat|urlencode }}" class="cat-tab {% if selected_category == cat %}active{% endif %}">{{ cat }}</a>
             {% endfor %}
-        </tbody>
-    </table>
-{% else %}
-    <p>No lap times recorded for this selection yet.</p>
-{% endif %}
+        </div>
+    </div>
 
-<h2>Track Condition Comments</h2>
-{% if user.is_authenticated %}
-    <form method="post" action="{% url 'circuits:add_comment' circuit.pk %}">
-        {% csrf_token %}
-        {{ comment_form.as_p }}
-        <button type="submit">Post comment</button>
-    </form>
-{% else %}
-    <p><a href="{% url 'login' %}?next={{ request.path }}">Log in</a> to leave a comment.</p>
-{% endif %}
+    {% if leaderboard %}
+        <div class="table-box">
+            <table class="race-table">
+                <thead>
+                    <tr>
+                        <th>Pos</th>
+                        <th>Pilot</th>
+                        <th>Category</th>
+                        <th>Time</th>
+                        <th>Condition</th>
+                        <th>Bike</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in leaderboard %}
+                        <tr class="{% if entry.is_me %}me-row{% endif %}">
+                            <td>
+                                <span class="pos-badge {{ entry.rank_class }}">#{{ entry.rank }}</span>
+                            </td>
+                            <td class="pilot-cell">{{ entry.user.username }}</td>
+                            <td>{{ entry.lap.category }}</td>
+                            <td class="time-cell">{{ entry.lap.formatted }}</td>
+                            <td>
+                                <span class="cond-pill {{ entry.lap.track_condition }}">{{ entry.lap.get_track_condition_display }}</span>
+                            </td>
+                            <td>{{ entry.lap.bike_model|default:"—" }}</td>
+                            <td class="muted-cell">{{ entry.lap.session_date }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-box">
+            <p>No lap times recorded for this selection yet.</p>
+        </div>
+    {% endif %}
+</section>
 
-{% if comments %}
-    <ul>
-        {% for comment in comments %}
-            <li>
-                <strong>{{ comment.user.username }}</strong>
-                <small>({{ comment.created_at|date:"Y-m-d H:i" }})</small>:
-                {{ comment.body }}
-                {% if comment.user == user %}
-                    <a href="{% url 'comment_delete' comment.pk %}">Delete</a>
-                {% endif %}
-            </li>
-        {% endfor %}
-    </ul>
-{% else %}
-    <p>No comments yet.</p>
-{% endif %}
+<section class="panel">
+    <h2>Track Condition Comments</h2>
+
+    {% if user.is_authenticated %}
+        <form method="post" action="{% url 'circuits:add_comment' circuit.pk %}" class="styled-form comment-form">
+            {% csrf_token %}
+            {% for field in comment_form %}
+                <div class="field-row">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <div class="field-err">{{ field.errors }}</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-red">Post comment</button>
+        </form>
+    {% else %}
+        <p class="sub-text"><a href="{% url 'login' %}?next={{ request.path }}">Log in</a> to leave a track condition note.</p>
+    {% endif %}
+
+    {% if comments %}
+        <div class="comment-list">
+            {% for comment in comments %}
+                <article class="comment-card">
+                    <div class="comment-top">
+                        <div>
+                            <b class="comment-user">{{ comment.user.username }}</b>
+                            <span class="comment-date">{{ comment.created_at|date:"Y-m-d H:i" }}</span>
+                        </div>
+                        {% if comment.user == user %}
+                            <a class="del-link" href="{% url 'comment_delete' comment.pk %}">Delete</a>
+                        {% endif %}
+                    </div>
+                    <p class="comment-body">{{ comment.body }}</p>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="sub-text">No comments yet.</p>
+    {% endif %}
+</section>
 {% endblock %}
