@@ -110,7 +110,6 @@ DEMO_CIRCUITS = [
         'longitude': 12.68333,
         'sbk_base_ms': 99_000,
     },
-
     {
         'name': 'TT Circuit Assen',
         'country': 'Netherlands',
@@ -144,9 +143,9 @@ DEMO_CIRCUITS = [
         'sbk_base_ms': 105_000,
     },
     {
-        'name': 'Autodromo Enzo e Dino Ferrari',
+        'name': 'Autodromo Enzo e Dino Ferrari (Imola)',
         'country': 'Italy',
-        'length_km': Decimal('4.909'),
+        'length_km': Decimal('4.936'),
         'latitude': 44.34389,
         'longitude': 11.71667,
         'sbk_base_ms': 108_000,
@@ -184,7 +183,7 @@ DEMO_CIRCUITS = [
         'sbk_base_ms': 97_000,
     },
     {
-        'name': 'Autodromo Riccardo Paletti',
+        'name': 'Autodromo Riccardo Paletti (Varano)',
         'country': 'Italy',
         'length_km': Decimal('2.350'),
         'latitude': 44.6775,
@@ -470,3 +469,6 @@ class Command(BaseCommand):
             self.stdout.write(
                 f'Demo riders share password "{DEMO_PASSWORD}" (e.g. cosmin / {DEMO_PASSWORD}).'
             )
+
+        
+ 
