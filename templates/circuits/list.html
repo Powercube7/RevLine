@@ -1,41 +1,118 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Circuits - RevLine{% endblock %}
 
 {% block content %}
-<h1>Circuits</h1>
+<section class="hero-bar">
+    <div>
+        <h1>Racing Circuits</h1>
+        <p class="hero-sub">Live track weather, lap records, and rider feedback across active circuits.</p>
+    </div>
+    <div class="hero-stats">
+        <div class="mini-stat">
+            <span>Tracks</span>
+            <strong>{{ circuits|length }}</strong>
+        </div>
+        <div class="mini-stat">
+            <span>Laps Logged</span>
+            <strong>{{ total_laps }}</strong>
+        </div>
+    </div>
+</section>
+
+<form method="get" class="search-bar">
+    <input type="text" name="q" value="{{ search_query }}" placeholder="Search circuit or country (e.g. Mugello, Italy)...">
+    <select name="country">
+        <option value="">All countries</option>
+        {% for c in countries %}
+            <option value="{{ c }}" {% if c == selected_country %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+    </select>
+    <select name="sort">
+        <option value="name" {% if selected_sort == 'name' %}selected{% endif %}>Sort: A-Z</option>
+        <option value="length" {% if selected_sort == 'length' %}selected{% endif %}>Sort: Longest</option>
+        <option value="laps" {% if selected_sort == 'laps' %}selected{% endif %}>Sort: Most Laps</option>
+    </select>
+    <button type="submit" class="btn btn-red">Search</button>
+    {% if search_query or selected_country or selected_sort != 'name' %}
+        <a href="{% url 'circuits:list' %}" class="btn btn-ghost">Reset</a>
+    {% endif %}
+</form>
 
 {% if circuits %}
-    <table style="border-collapse: collapse;">
-        <thead>
-            <tr>
-                <th style="text-align: left; padding: 4px 16px 4px 0;">Circuit</th>
-                <th style="text-align: left; padding: 4px 16px 4px 0;">Country</th>
-                <th style="text-align: left; padding: 4px 16px 4px 0;">Length</th>
-                <th style="text-align: left; padding: 4px 0;">Track Record</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for circuit in circuits %}
-                <tr>
-                    <td style="padding: 4px 16px 4px 0;">
-                        <a href="{% url 'circuits:detail' circuit.pk %}">{{ circuit.name }}</a>
-                    </td>
-                    <td style="padding: 4px 16px 4px 0;">{{ circuit.country }}</td>
-                    <td style="padding: 4px 16px 4px 0;">{{ circuit.length_km }} km</td>
-                    <td style="padding: 4px 0;">
+    <div class="track-grid">
+        {% for circuit in circuits %}
+            <article class="track-card">
+                <a href="{% url 'circuits:detail' circuit.pk %}" class="track-banner {% if circuit.meta.image_path %}has-photo{% endif %} {% if circuit.meta.is_logo %}logo-banner{% endif %}">
+                    {% if circuit.meta.image_path %}
+                        <img class="track-photo {% if circuit.meta.is_logo %}is-logo{% endif %}" src="{% static circuit.meta.image_path %}" alt="{{ circuit.name }}">
+                    {% endif %}
+                    <span class="track-code">{{ circuit.meta.code }}</span>
+                    <span class="track-len-pill">{{ circuit.length_km }} km</span>
+
+                    {% if circuit.weather %}
+                        <span class="weather-chip">
+                            <span class="weather-dot {{ circuit.weather.condition }}"></span>
+                            {{ circuit.weather.temperature }}°C · {{ circuit.weather.humidity }}% RH
+                        </span>
+                    {% endif %}
+
+                    {% if not circuit.meta.is_logo %}
+                        <svg class="track-svg" viewBox="0 0 200 105" fill="none">
+                            <path d="{{ circuit.meta.svg_path }}" stroke="#e11d48" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.4"/>
+                            <path d="{{ circuit.meta.svg_path }}" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    {% endif %}
+                </a>
+
+                <div class="track-body">
+                    <div>
+                        <div class="track-country">{{ circuit.country }}</div>
+                        <h2 class="track-title">
+                            <a href="{% url 'circuits:detail' circuit.pk %}">{{ circuit.name }}</a>
+                        </h2>
+                    </div>
+
+                    <p class="track-vibe">{{ circuit.meta.vibe }}</p>
+
+                    <div class="spec-row">
+                        <div class="spec-box">
+                            <small>Corners</small>
+                            <b>{{ circuit.meta.turns }}</b>
+                        </div>
+                        <div class="spec-box">
+                            <small>Straight</small>
+                            <b>{{ circuit.meta.straight_m }}m</b>
+                        </div>
+                        <div class="spec-box">
+                            <small>Laps</small>
+                            <b>{{ circuit.lap_count }}</b>
+                        </div>
+                    </div>
+
+                    <div class="record-strip">
                         {% if circuit.overall_record %}
-                            {{ circuit.overall_record.formatted }}
-                            ({{ circuit.overall_record.user.username }}, {{ circuit.overall_record.category }})
+                            <div>
+                                <div class="record-label">Track Record</div>
+                                <div class="record-holder">{{ circuit.overall_record.user.username }} · {{ circuit.overall_record.category }}</div>
+                            </div>
+                            <div class="record-time">{{ circuit.overall_record.formatted }}</div>
                         {% else %}
-                            No laps yet
+                            <div>
+                                <div class="record-label">Track Record</div>
+                                <div class="record-holder">No laps yet</div>
+                            </div>
+                            <div class="record-time">--:--.---</div>
                         {% endif %}
-                    </td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
 {% else %}
-    <p>No circuits available yet.</p>
+    <div class="empty-box">
+        <p>No circuits available yet.</p>
+    </div>
 {% endif %}
 {% endblock %}
