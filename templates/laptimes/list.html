@@ -13,6 +13,7 @@
                 <a href="{% url 'report_pdf' %}?circuit={{ selected_circuit_id }}" class="btn btn-ghost">Export Filtered PDF</a>
             {% endif %}
             <a href="{% url 'report_pdf' %}" class="btn btn-ghost">Full PDF Report</a>
+            <a href="{% url 'laptimes:export_csv' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="btn btn-ghost">EXPORT CSV</a>
         </div>
     </div>
 
