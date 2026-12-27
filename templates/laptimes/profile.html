@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}{{ profile_user.username }} · RevLine{% endblock %}
+
+{% block content %}
+<section class="profile-page">
+    <header class="profile-header">
+        <div>
+            <p class="profile-eyebrow">RIDER TELEMETRY PROFILE</p>
+            <h1 class="profile-title">{{ profile_user.username }}</h1>
+            <p class="profile-meta">
+                Member since {{ profile_user.date_joined|date:"M Y" }} ·
+                Main class: <strong>{{ favorite_category }}</strong> ·
+                {{ comments_count }} track notes
+            </p>
+        </div>
+        {% if is_own_profile %}
+            <div class="profile-actions">
+                <a href="{% url 'report_pdf' %}" class="btn btn-ghost">Export PDF</a>
+                <a href="{% url 'laptimes:add' %}" class="btn btn-red">+ Log Lap</a>
+            </div>
+        {% endif %}
+    </header>
+
+    <div class="profile-kpi-grid">
+        <div class="profile-kpi-card">
+            <span class="profile-kpi-label">TOTAL LAPS</span>
+            <strong class="profile-kpi-value">{{ stats.total_laps }}</strong>
+        </div>
+        <div class="profile-kpi-card">
+            <span class="profile-kpi-label">CIRCUITS</span>
+            <strong class="profile-kpi-value">{{ stats.circuits_count }}</strong>
+        </div>
+        <div class="profile-kpi-card">
+            <span class="profile-kpi-label">TRACK DAYS</span>
+            <strong class="profile-kpi-value">{{ stats.track_days }}</strong>
+        </div>
+        <div class="profile-kpi-card">
+            <span class="profile-kpi-label">PERSONAL BESTS</span>
+            <strong class="profile-kpi-value">{{ personal_bests|length }}</strong>
+        </div>
+    </div>
+
+    <div class="profile-split">
+        <div class="profile-panel">
+            <h2>Conditions & Classes</h2>
+            <div class="condition-bar" aria-label="Dry vs Wet ratio">
+                <div class="bar-dry" style="width: {{ dry_pct }}%"></div>
+                <div class="bar-wet" style="width: {{ wet_pct }}%"></div>
+            </div>
+            <p class="profile-meta">
+                Dry: <strong>{{ stats.dry_laps }}</strong> ({{ dry_pct }}%) ·
+                Wet: <strong>{{ stats.wet_laps }}</strong> ({{ wet_pct }}%)
+            </p>
+
+            <ul class="profile-list">
+                {% for item in category_breakdown %}
+                    <li>
+                        <span>{{ item.label }}</span>
+                        <strong>{{ item.count }} laps ({{ item.pct }}%)</strong>
+                    </li>
+                {% empty %}
+                    <li class="profile-meta">No laps logged yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="profile-panel">
+            <h2>Garage</h2>
+            <ul class="profile-list">
+                {% for bike in garage %}
+                    <li>
+                        <strong>{{ bike.bike_model }}</strong>
+                        <span class="profile-meta">{{ bike.category_label }} · {{ bike.lap_count }} laps</span>
+                    </li>
+                {% empty %}
+                    <li class="profile-meta">No bikes recorded yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <div class="profile-panel">
+        <h2>Personal Bests by Circuit</h2>
+        <div class="table-scroll">
+            <table class="profile-table">
+                <thead>
+                    <tr>
+                        <th>Circuit</th>
+                        <th>Class</th>
+                        <th>Best Lap</th>
+                        <th title="Percentage of the class track record (MotoGP/F1 107% benchmark)">Vs Record</th>
+                        <th>Avg Speed</th>
+                        <th title="Standard deviation of lap times (lower = more consistent)">Consistency</th>
+                        <th title="Time gained from first to latest session (positive = faster)">Progress</th>
+                        <th>Laps</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pb in personal_bests %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'circuits:detail' pb.circuit_id %}" class="profile-link">{{ pb.circuit_name }}</a>
+                                <span class="profile-meta">· {{ pb.circuit_country }}</span>
+                            </td>
+                            <td>{{ pb.category_label }}</td>
+                            <td class="mono"><strong>{{ pb.best_formatted }}</strong></td>
+                            <td class="mono" {% if pb.track_record_formatted %}title="Class record: {{ pb.track_record_formatted }} ({% if pb.within_107_pct %}within 107% rule{% else %}outside 107% rule{% endif %})"{% endif %}>
+                                {% if pb.is_track_record %}
+                                    <span class="pb-chip">RECORD</span>
+                                {% elif pb.pct_of_record is not None %}
+                                    {{ pb.pct_of_record|floatformat:1 }}%
+                                    <span class="profile-meta">+{{ pb.delta_to_record_s|floatformat:2 }}s</span>
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            <td class="mono">
+                                {% if pb.avg_speed_kmh is not None %}{{ pb.avg_speed_kmh }} km/h{% else %}—{% endif %}
+                            </td>
+                            <td class="mono">
+                                {% if pb.consistency_s is not None %}±{{ pb.consistency_s|floatformat:3 }}s{% else %}—{% endif %}
+                            </td>
+                            <td class="mono">
+                                {% if pb.improvement_s is not None %}
+                                    {% if pb.improvement_s > 0 %}+{{ pb.improvement_s|floatformat:3 }}s{% else %}{{ pb.improvement_s|floatformat:3 }}s{% endif %}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            <td class="mono">{{ pb.lap_count }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="8" class="profile-meta">No personal bests yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="profile-panel">
+        <h2>Recent Laps</h2>
+        <div class="table-scroll">
+            <table class="profile-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Circuit</th>
+                        <th>Bike</th>
+                        <th>Cond.</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for lap in recent_laps %}
+                        <tr>
+                            <td class="mono">{{ lap.session_date|date:"Y-m-d" }}</td>
+                            <td>
+                                <a href="{% url 'circuits:detail' lap.circuit_id %}" class="profile-link">{{ lap.circuit.name }}</a>
+                            </td>
+                            <td>{{ lap.bike_model|default:"—" }}</td>
+                            <td>{{ lap.get_track_condition_display }}</td>
+                            <td class="mono">
+                                <strong>{{ lap.formatted }}</strong>
+                                {% if lap.is_pb %}
+                                    <span class="pb-chip">PB</span>
+                                {% elif lap.delta_pb %}
+                                    <span class="delta-chip">{{ lap.delta_pb }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5" class="profile-meta">No laps logged yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}
+  
+ 

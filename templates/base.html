@@ -16,12 +16,14 @@
                     {% for item in nav_items %}
                         <a href="{{ item.url }}" class="{% if item.active %}active{% endif %}">{{ item.label }}</a>
                     {% endfor %}
+                    <a href="{% url 'contact' %}" class="{% if request.resolver_match.url_name == 'contact' %}active{% endif %}">Contact</a>
                 </div>
             </div>
 
             <div class="nav-right">
                 {% if user.is_authenticated %}
                     <span class="user-tag">Signed in as <b>{{ user.username }}</b></span>
+                    <a class="btn btn-ghost" href="{% url 'my_profile' %}">Profile</a>
                     <form method="post" action="{% url 'logout' %}" class="logout-form">
                         {% csrf_token %}
                         <button type="submit" class="btn btn-logout">Log out</button>
@@ -51,6 +53,8 @@
                 <span class="footer-logo">Rev<span>Line</span></span>
                 <span class="footer-sep">·</span>
                 <span>Track Lap-Time Journal & Leaderboards</span>
+                <span class="footer-sep">·</span>
+                <a href="{% url 'contact' %}" class="profile-link">Contact</a>
             </div>
 
             <div class="footer-partner">
@@ -66,3 +70,5 @@
 </body>
 </html>
 
+
+ 

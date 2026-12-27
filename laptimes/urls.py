@@ -9,4 +9,5 @@ urlpatterns = [
     path('add', views.lap_create, name='add'),
     path('<int:pk>/edit', views.lap_edit, name='edit'),
     path('<int:pk>/delete', views.lap_delete, name='delete'),
+    path('export.csv', views.lap_export_csv, name='export_csv'),
 ]

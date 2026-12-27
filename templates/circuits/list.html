@@ -52,7 +52,7 @@
                     <span class="track-len-pill">{{ circuit.length_km }} km</span>
 
                     {% if circuit.weather %}
-                        <span class="weather-chip">
+                        <span class="weather-chip" title="{{ circuit.weather.label }} — {{ circuit.weather.tooltip }}">
                             <span class="weather-dot {{ circuit.weather.condition }}"></span>
                             {{ circuit.weather.temperature }}°C · {{ circuit.weather.humidity }}% RH
                         </span>
@@ -116,3 +116,5 @@
     </div>
 {% endif %}
 {% endblock %}
+   
+ 
