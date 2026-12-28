@@ -1,28 +1,68 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}RevLine{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
-    <nav>
-        <a href="{% url 'circuits:list' %}">Circuits</a>
-        {% if user.is_authenticated %}
-            <a href="{% url 'laptimes:list' %}">My Laps</a>
-            <a href="{% url 'report_pdf' %}">PDF Report</a>
-            <span>Signed in as {{ user.username }}</span>
-            <form method="post" action="{% url 'logout' %}" style="display:inline;">
-                {% csrf_token %}
-                <button type="submit">Log out</button>
-            </form>
-        {% else %}
-            <a href="{% url 'login' %}">Log in</a>
-            <a href="{% url 'register' %}">Register</a>
-        {% endif %}
-    </nav>
+    <header>
+        <nav class="nav-wrap">
+            <div class="nav-left">
+                <a class="logo" href="{% url 'circuits:list' %}">Rev<span>Line</span></a>
+                <div class="menu">
+                    {% for item in nav_items %}
+                        <a href="{{ item.url }}" class="{% if item.active %}active{% endif %}">{{ item.label }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="nav-right">
+                {% if user.is_authenticated %}
+                    <span class="user-tag">Signed in as <b>{{ user.username }}</b></span>
+                    <form method="post" action="{% url 'logout' %}" class="logout-form">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-logout">Log out</button>
+                    </form>
+                {% else %}
+                    <a class="btn btn-ghost" href="{% url 'login' %}">Log in</a>
+                    <a class="btn btn-red" href="{% url 'register' %}">Register</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
     <main>
+        {% if messages %}
+            <ul class="flash-list">
+                {% for message in messages %}
+                    <li class="{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
         {% block content %}{% endblock %}
     </main>
+
+    <footer>
+        <div class="footer-wrap">
+            <div class="footer-brand">
+                <span class="footer-logo">Rev<span>Line</span></span>
+                <span class="footer-sep">·</span>
+                <span>Track Lap-Time Journal & Leaderboards</span>
+            </div>
+
+            <div class="footer-partner">
+                <span class="partner-label">Official Partner</span>
+                <a href="https://upbride.ro" target="_blank" rel="noopener noreferrer" class="partner-link" aria-label="UPBRIDE">
+                    {% if upbride_logo %}
+                        <img src="{% static upbride_logo %}" alt="UPBRIDE" class="partner-logo">
+                    {% endif %}
+                </a>
+            </div>
+        </div>
+    </footer>
 </body>
 </html>
+

@@ -3,46 +3,145 @@
 {% block title %}My Laps - RevLine{% endblock %}
 
 {% block content %}
-<h1>My Laps</h1>
-<p>
-    <a href="{% url 'laptimes:add' %}">Add lap time</a>
-    &middot;
-    <a href="{% url 'report_pdf' %}">Download PDF report</a>
-</p>
+<section class="hero-bar">
+    <div>
+        <h1>My Lap Telemetry</h1>
+        <p class="hero-sub">Track personal bests, setup notes, and session pace across all your circuits.</p>
+        <div class="hero-actions">
+            <a href="{% url 'laptimes:add' %}" class="btn btn-red">+ Add Lap Time</a>
+            {% if selected_circuit_id %}
+                <a href="{% url 'report_pdf' %}?circuit={{ selected_circuit_id }}" class="btn btn-ghost">Export Filtered PDF</a>
+            {% endif %}
+            <a href="{% url 'report_pdf' %}" class="btn btn-ghost">Full PDF Report</a>
+        </div>
+    </div>
+
+    <div class="hero-stats">
+        <div class="mini-stat">
+            <span>Total Laps</span>
+            <strong>{{ total_laps }}</strong>
+        </div>
+        <div class="mini-stat">
+            <span>Circuits</span>
+            <strong>{{ circuits_count }}</strong>
+        </div>
+        <div class="mini-stat">
+            <span>Personal Bests</span>
+            <strong>{{ pb_count }}</strong>
+        </div>
+        <div class="mini-stat">
+            <span>Dry / Wet</span>
+            <strong><em class="val-dry">{{ dry_count }}</em><span class="stat-sep">/</span><em class="val-wet">{{ wet_count }}</em></strong>
+        </div>
+    </div>
+</section>
+
+{% if total_laps %}
+    <form method="get" class="search-bar">
+        <select name="circuit">
+            <option value="">All circuits</option>
+            {% for c in rider_circuits %}
+                <option value="{{ c.pk }}" {% if c.pk == selected_circuit_id %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+        </select>
+
+        <select name="category">
+            <option value="">All categories</option>
+            {% for cat in categories %}
+                <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+        </select>
+
+        <select name="condition">
+            <option value="">Dry & Wet</option>
+            {% for val, label in conditions %}
+                <option value="{{ val }}" {% if val == selected_condition %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+
+        <select name="sort">
+            <option value="recent" {% if selected_sort == 'recent' %}selected{% endif %}>Sort: Newest</option>
+            <option value="fastest" {% if selected_sort == 'fastest' %}selected{% endif %}>Sort: Fastest</option>
+            <option value="circuit" {% if selected_sort == 'circuit' %}selected{% endif %}>Sort: Circuit A-Z</option>
+        </select>
+
+        <button type="submit" class="btn btn-red">Apply</button>
+        {% if has_filters %}
+            <a href="{% url 'laptimes:list' %}" class="btn btn-ghost">Reset</a>
+        {% endif %}
+    </form>
+{% endif %}
 
 {% if laps %}
-    <table>
-        <thead>
-            <tr>
-                <th>Circuit</th>
-                <th>Category</th>
-                <th>Time</th>
-                <th>Date</th>
-                <th>Condition</th>
-                <th>Bike</th>
-                <th>Notes</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for lap in laps %}
-                <tr>
-                    <td>{{ lap.circuit.name }}</td>
-                    <td>{{ lap.category }}</td>
-                    <td>{{ lap.formatted }}</td>
-                    <td>{{ lap.session_date }}</td>
-                    <td>{{ lap.get_track_condition_display }}</td>
-                    <td>{{ lap.bike_model }}</td>
-                    <td>{{ lap.notes }}</td>
-                    <td>
-                        <a href="{% url 'laptimes:edit' lap.pk %}">Edit</a>
-                        <a href="{% url 'laptimes:delete' lap.pk %}">Delete</a>
-                    </td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <section class="panel table-panel">
+        <div class="table-meta-bar">
+            <span>Showing <b>{{ laps|length }}</b> of {{ total_laps }} laps</span>
+            <span class="pb-legend"><span class="pb-tag">PB</span> Personal Best per circuit & class</span>
+        </div>
+
+        <div class="table-box">
+            <table class="race-table laps-table">
+                <thead>
+                    <tr>
+                        <th>Circuit</th>
+                        <th>Class</th>
+                        <th>Lap Time</th>
+                        <th>Date</th>
+                        <th>Track</th>
+                        <th>Bike</th>
+                        <th>Setup & Notes</th>
+                        <th class="col-actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for lap in laps %}
+                        <tr class="{% if lap.is_pb %}pb-row{% endif %}">
+                            <td>
+                                <a class="circuit-link" href="{% url 'circuits:detail' lap.circuit.pk %}">{{ lap.circuit.name }}</a>
+                                <div class="cell-sub">{{ lap.circuit.country }}</div>
+                            </td>
+                            <td class="nowrap">
+                                <span class="cat-pill">{{ lap.category }}</span>
+                            </td>
+                            <td class="nowrap">
+                                <div class="time-wrap">
+                                    <span class="time-cell">{{ lap.formatted }}</span>
+                                    {% if lap.is_pb %}
+                                        <span class="pb-tag">PB</span>
+                                    {% endif %}
+                                </div>
+                                {% if lap.delta_pb %}
+                                    <div class="delta-cell">{{ lap.delta_pb }}</div>
+                                {% endif %}
+                            </td>
+                            <td class="muted-cell nowrap">{{ lap.session_date }}</td>
+                            <td class="nowrap">
+                                <span class="cond-pill {{ lap.track_condition }}">{{ lap.get_track_condition_display }}</span>
+                            </td>
+                            <td class="bike-cell">{{ lap.bike_model|default:"—" }}</td>
+                            <td class="notes-cell">{{ lap.notes|default:"—" }}</td>
+                            <td class="col-actions nowrap">
+                                <div class="row-actions">
+                                    <a href="{% url 'laptimes:edit' lap.pk %}" class="act-btn act-edit">Edit</a>
+                                    <a href="{% url 'laptimes:delete' lap.pk %}" class="act-btn act-del">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% elif total_laps %}
+    <div class="empty-box">
+        <p>No laps match your current filters.</p>
+        <a href="{% url 'laptimes:list' %}" class="btn btn-ghost">Clear filters</a>
+    </div>
 {% else %}
-    <p>You haven't recorded any lap times yet.</p>
+    <div class="empty-box">
+        <p>You haven't recorded any lap times yet.</p>
+        <a href="{% url 'laptimes:add' %}" class="btn btn-red">Log Your First Lap</a>
+    </div>
 {% endif %}
 {% endblock %}
+

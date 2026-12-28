@@ -110,6 +110,86 @@ DEMO_CIRCUITS = [
         'longitude': 12.68333,
         'sbk_base_ms': 99_000,
     },
+    {
+        'name': 'TT Circuit Assen',
+        'country': 'Netherlands',
+        'length_km': Decimal('4.542'),
+        'latitude': 52.96167,
+        'longitude': 6.52333,
+        'sbk_base_ms': 95_000,
+    },
+    {
+        'name': 'Circuit de Barcelona-Catalunya',
+        'country': 'Spain',
+        'length_km': Decimal('4.657'),
+        'latitude': 41.57,
+        'longitude': 2.26111,
+        'sbk_base_ms': 102_000,
+    },
+    {
+        'name': 'Cremona Circuit',
+        'country': 'Italy',
+        'length_km': Decimal('3.768'),
+        'latitude': 45.08444,
+        'longitude': 10.30889,
+        'sbk_base_ms': 89_000,
+    },
+    {
+        'name': 'Hungaroring',
+        'country': 'Hungary',
+        'length_km': Decimal('4.381'),
+        'latitude': 47.57889,
+        'longitude': 19.24861,
+        'sbk_base_ms': 105_000,
+    },
+    {
+        'name': 'Autodromo Enzo e Dino Ferrari (Imola)',
+        'country': 'Italy',
+        'length_km': Decimal('4.936'),
+        'latitude': 44.34389,
+        'longitude': 11.71667,
+        'sbk_base_ms': 108_000,
+    },
+    {
+        'name': 'MotorLand Aragon',
+        'country': 'Spain',
+        'length_km': Decimal('5.077'),
+        'latitude': 41.07833,
+        'longitude': -0.2075,
+        'sbk_base_ms': 109_000,
+    },
+    {
+        'name': 'Sachsenring',
+        'country': 'Germany',
+        'length_km': Decimal('3.671'),
+        'latitude': 50.79056,
+        'longitude': 12.68944,
+        'sbk_base_ms': 82_000,
+    },
+    {
+        'name': 'Slovakia Ring',
+        'country': 'Slovakia',
+        'length_km': Decimal('5.922'),
+        'latitude': 48.05333,
+        'longitude': 17.57056,
+        'sbk_base_ms': 124_000,
+    },
+    {
+        'name': 'Autodromo Vallelunga Piero Taruffi',
+        'country': 'Italy',
+        'length_km': Decimal('4.085'),
+        'latitude': 42.15972,
+        'longitude': 12.36889,
+        'sbk_base_ms': 97_000,
+    },
+    {
+        'name': 'Autodromo Riccardo Paletti (Varano)',
+        'country': 'Italy',
+        'length_km': Decimal('2.350'),
+        'latitude': 44.6775,
+        'longitude': 10.01556,
+        'sbk_base_ms': 68_000,
+    },
 ]
 
 # (username, email, skill_offset_ms, preferred_category)
@@ -389,3 +469,6 @@ class Command(BaseCommand):
             self.stdout.write(
                 f'Demo riders share password "{DEMO_PASSWORD}" (e.g. cosmin / {DEMO_PASSWORD}).'
             )
+
+        
+ 
