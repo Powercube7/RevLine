@@ -13,13 +13,47 @@ def map_weather_code(code):
     return 'rain'
 
 
-def parse_current_block(current):
+def describe_weather(condition, temperature, wind_speed=0):
+    if condition == 'rain':
+        return {
+            'label': 'Wet / Rain',
+            'tooltip': f'Rain or wet track ({temperature}°C) — reduced grip and aquaplaning risk.',
+        }
+    if temperature < 12:
+        return {
+            'label': 'Cold Track',
+            'tooltip': f'Low temperature ({temperature}°C) — tires take longer to warm up.',
+        }
+    if wind_speed >= 30:
+        return {
+            'label': 'Gusty Wind',
+            'tooltip': f'Strong wind ({wind_speed} km/h) — watch out on straights and under braking.',
+        }
+    if condition == 'cloudy':
+        return {
+            'label': 'Cloudy / Cool',
+            'tooltip': f'Overcast skies ({temperature}°C) — steady track temperature.',
+        }
+        
     return {
-        'temperature': round(float(current['temperature_2m']), 1),
+        'label': 'Optimal Dry',
+        'tooltip': f'Dry and clear conditions ({temperature}°C) — consistent grip.',
+    } 
+
+
+def parse_current_block(current):
+    temperature = round(float(current['temperature_2m']), 1)
+    wind_speed = round(float(current['wind_speed_10m']), 1)
+    condition = map_weather_code(current['weather_code'])
+    summary = describe_weather(condition, temperature, wind_speed)
+    return {
+        'temperature': temperature,
         'humidity': int(current['relative_humidity_2m']),
-        'wind_speed': round(float(current['wind_speed_10m']), 1),
+        'wind_speed': wind_speed,
         'wind_direction': int(current['wind_direction_10m']),
-        'condition': map_weather_code(current['weather_code']),
+        'condition': condition,
+        'label': summary['label'],
+        'tooltip': summary['tooltip'],
     }
 
 
@@ -80,4 +114,5 @@ def get_weather_for_circuits(circuits):
         pass
 
     return result
-    
+
+   

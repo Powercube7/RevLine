@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Contact · RevLine{% endblock %}
+
+{% block content %}
+<section class="profile-page">
+    <header class="profile-header">
+        <div>
+            <p class="profile-eyebrow">SUPPORT & TRACK REQUESTS</p>
+            <h1 class="profile-title">Contact RevLine</h1>
+            <p class="profile-meta">
+                Missing a circuit, spotted a bug, or have a feature idea? Reach out directly.
+            </p>
+        </div>
+        <a href="{% url 'circuits:list' %}" class="btn btn-ghost">← Back to Circuits</a>
+    </header>
+
+    <div class="profile-split">
+        <div class="profile-panel">
+            <h2>Direct Contact</h2>
+            <ul class="profile-list">
+                <li>
+                    <span>Email</span>
+                    <a href="mailto:{{ contact_email }}" class="profile-link mono">{{ contact_email }}</a>
+                </li>
+                <li>
+                    <span>Location</span>
+                    <strong>{{ location }}</strong>
+                </li>
+                <li>
+                    <span>Response Time</span>
+                    <span class="profile-meta">{{ response_time }}</span>
+                </li>
+                <li>
+                    <span class="profile-meta">Supported by</span>
+                    <a href="{{ partner_url }}" target="_blank" rel="noopener noreferrer" class="profile-link">{{ partner_name }}</a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="profile-panel">
+            <h2>Request a Missing Circuit</h2>
+            <p class="profile-meta">
+                Want to log laps on a track that isn't listed yet? Send us an email with:
+            </p>
+            <ul class="profile-list">
+                <li>
+                    <span>Circuit Name & Country</span>
+                    <span class="profile-meta">e.g. Spa-Francorchamps, Belgium</span>
+                </li>
+                <li>
+                    <span>Track Length</span>
+                    <span class="profile-meta">in km (e.g. 7.004 km)</span>
+                </li>
+                <li>
+                    <span>Location / Coordinates</span>
+                    <span class="profile-meta">Google Maps link (for live weather)</span>
+                </li>
+            </ul>
+            <div class="profile-actions" style="margin-top: 16px;">
+                <a
+                    href="mailto:{{ contact_email }}?subject=RevLine%20-%20New%20Circuit%20Request&body=Circuit%20Name%3A%20%0ACountry%3A%20%0ALength%20(km)%3A%20%0AGoogle%20Maps%20Link%20%2F%20Coordinates%3A%20%0ANotes%3A%20"
+                    class="btn btn-red"
+                >
+                    Request a Circuit
+                </a>
+                <a
+                    href="mailto:{{ contact_email }}?subject=RevLine%20-%20Feedback%20%2F%20Support"
+                    class="btn btn-ghost"
+                >
+                    General Inquiry
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+ 
+  
