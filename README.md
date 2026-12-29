@@ -69,7 +69,7 @@ uv run python manage.py test
 ## Team Contributions
 
 - **Moraru Mihnea Cosmin:**
-  - Initial Django project architecture, authentication flow (register, login, logout), and base UI/CSS theme.
+  - Initial Django project architecture, authentication flow (register, login, logout), and base `UI/CSS` theme.
   - Core models (`Circuit`, `Comment`, `LapTime`), circuit listing/detail views, leaderboards, and lap CRUD operations.
   - Demo data seeding command (`seed_demo`), automated test suite, and collaborative work on the pilot PDF report (`reports` app).
 
